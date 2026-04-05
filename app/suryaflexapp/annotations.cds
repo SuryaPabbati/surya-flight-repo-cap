@@ -52,7 +52,7 @@ annotate service.Travel with @(
     ],
     UI.HeaderInfo : {
         TypeName : '{i18n>TravelObjectPageHeader}',
-        TypeNamePlural : 'typenameplural',
+        TypeNamePlural : '{i18n>Typenameplural}',
         Title : {
             $Type : 'UI.DataField',
             Value : TravelID,
@@ -62,5 +62,19 @@ annotate service.Travel with @(
             Value : Description,
         },
     },
+    UI.Identification : [
+        {
+            $Type : 'UI.DataFieldForAction',
+            Action : 'TravelService.acceptTravel',
+            Label : '{i18n>AcceptTravel}',
+            Criticality : #Positive,
+        },
+        {
+            $Type : 'UI.DataFieldForAction',
+            Action : 'TravelService.rejectTravel',
+            Label : '{i18n>RejectTravel}',
+            Criticality : #Negative,
+        },
+    ],
 );
 

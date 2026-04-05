@@ -61,6 +61,102 @@ sap.ui.define(
 					}
 					MessageToast.show("FilterBar filters are changed!");
 					mFBConditions.setProperty("/filtersTextInfo", oSource.getActiveFiltersText());
+                },
+                onTilePress: async function(oEvent){
+                    MessageToast.show("Hello");
+                    var oContext = oEvent.getSource().getBindingContext();
+
+                    // this will fectch the catched data so new data will not be avaialble
+                        // let oSource = oEvent.getSource();
+                        // let oContext = oSource.getBindingContext();
+                        // try {
+                        //     let oFullData = await oContext.requestObject();
+                        //     console.log(oFullData);
+                        // } catch (oError) {
+                        // }
+
+                    //oContext.requestObject() is always calling the cached data
+                    //hence no new $batch call is being made 
+                        // var oContext = oEvent.getSource().getBindingContext();
+                        // try {
+                        //     // 2. Explicitly request the data. 
+                        //     // This triggers a $batch request ONLY for this specific ID if the field is missing.
+                        //     var oFullData = await oContext.requestObject();
+
+                        //     // Now you have everything, including fields not in the XML
+                        //     console.log("Full Data loaded on demand:", oFullData);
+                        //     // console.log("My missing field:", oFullData.YourMissingFieldName);
+
+                        // } catch (oError) {
+                        //     console.error("Failed to fetch extra data:", oError);
+                        // }
+
+                        // oContext.requestObject().then(function (oFullData) {
+                        //     console.log("Data received:", oFullData);
+                        // }).catch(function (oError) {
+                        //     console.error("Error fetching data:", oError);
+                        // });
+
+                    // This will get only one parameter. If we need more parameter we will need Promise.all
+                        // oContext.requestProperty("to_Agency_AgencyID").then(function(sAgencyID) {
+                        //     console.log("Just the Agency ID:", sAgencyID);
+                        // });
+
+                    // Promise.all([
+                    //     oContext.requestProperty("BeginDate"),
+                    //     oContext.requestProperty("EndDate"),
+                    //     oContext.requestProperty("BookingFee")
+                    // ]).then(function(aValues) {
+                    //     // aValues[0] is AgencyID, aValues[1] is BookingFee, etc.
+                    //     console.log("All extra data loaded:", aValues);
+                        
+                    //     // Now oContext.getObject() will actually have these fields!
+                    //     console.log("Full Object now:", oContext.getObject());
+                    // });
+
+
+
+                    // var oModel = this.getView().getModel();
+                    // // Create a new context binding for this specific item only
+                    // // Use $select=* to tell the backend "I want everything"
+                    // var oHiddenBinding = oModel.bindContext(oContext.getPath(), null, {
+                    //     "$select": "*" 
+                    // });
+
+                    // oHiddenBinding.requestObject().then(function(/** @type {any} */ oFullData) {
+                    //     console.log("The entire database record:", oFullData);
+                    // });
+
+                    const [sAgency, sFee] = await Promise.all([
+                        oContext.requestProperty("AgencyID"),
+                        oContext.requestProperty("BookingFee")
+                    ]);
+
+                    // Now you can safely use the variables
+                    console.log(sAgency, sFee);
+
+
+                    
+                },
+                HowToUsePromise_for_OdataV4_call: async function(oEvent) {
+                    var oContext = oEvent.getSource().getBindingContext();
+                    var oModel = this.getView().getModel();
+
+                    // --- STEP 1: This will now send its own $batch call ---
+                    const aValues = await Promise.all([
+                        oContext.requestProperty("BeginDate"),
+                        oContext.requestProperty("EndDate"),
+                        oContext.requestProperty("BookingFee")
+                    ]);
+                    console.log("1. First Batch Finished:", aValues);
+
+                    // --- STEP 2: This will now send a SECOND $batch call ---
+                    var oHiddenBinding = oModel.bindContext(oContext.getPath(), null, {
+                        "$select": "*" 
+                    });
+                    
+                    const oFullData = await oHiddenBinding.requestObject();
+                    console.log("2. Second Batch (Full Record) Finished:", oFullData);
                 }
             }
         });
