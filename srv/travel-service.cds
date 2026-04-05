@@ -5,6 +5,9 @@ service TravelService @(path:'/processor', requires: 'authenticated-user') {
 @odata.draft.enabled
   entity Travel as projection on my.Travel actions {
     action rejectTravel();
+    @Common.SideEffects #boundActionParent        : {TragetProperties: [ 'TravelStatus', 'TravelStatus_code' ], 
+                                                    TargetEntities: [ '/TravelService.EntityContainer/Travel' ],}
+    @Core.OperationAvailable: { $edmJson: { $Ne:[{ $Path: 'in/TravelStatus_code'}, 'A'] } }
     action acceptTravel();
   };
 
